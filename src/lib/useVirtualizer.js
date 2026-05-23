@@ -31,10 +31,16 @@ export function useVirtualizer({ count, getScrollElement, estimateSize, overscan
     };
   }, [getScrollElement]);
 
-  const virtualItems = useMemo(() => {
+  const { virtualItems, totalSize } = useMemo(() => {
     const itemHeight = estimateSize();
-    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
-    const endIndex = Math.min(count - 1, Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan);
+    let startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+    let endIndex = Math.min(count - 1, Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan);
+
+    if (startIndex > endIndex) {
+      endIndex = count - 1;
+      const visibleCount = Math.ceil(containerHeight / itemHeight);
+      startIndex = Math.max(0, endIndex - visibleCount - overscan);
+    }
 
     const items = [];
     for (let i = startIndex; i <= endIndex; i++) {
@@ -45,10 +51,10 @@ export function useVirtualizer({ count, getScrollElement, estimateSize, overscan
       });
     }
 
-    return items;
-  }, [scrollTop, containerHeight, count, estimateSize, overscan]);
-
-  const totalSize = count * estimateSize();
+    return { virtualItems: items, totalSize: count * itemHeight };
+  // estimateSize is included — safe because callers pass stable `() => 64` inline functions
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scrollTop, containerHeight, count, overscan, estimateSize]);
 
   return {
     virtualItems,

@@ -244,8 +244,8 @@ h1, h2, h3, h4 {
 
 /* Interaction Layer: Skeletons */
 .skeleton {
-  background: #e2e8f0;
-  background: linear-gradient(110deg, #e2e8f0 8%, #f1f5f9 18%, #e2e8f0 33%);
+  background: var(--border-color);
+  background: linear-gradient(110deg, var(--border-color) 8%, var(--bg-surface-hover) 18%, var(--border-color) 33%);
   border-radius: var(--radius-sm);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
@@ -253,6 +253,20 @@ h1, h2, h3, h4 {
 
 @keyframes shimmer {
   to { background-position-x: -200%; }
+}
+
+/* Fade-in animation (used throughout app) */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+
+/* Spin animation (auth loading spinner) */
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 /* Cmd+K Palette Mock */
@@ -277,3 +291,65 @@ h1, h2, h3, h4 {
   overflow: hidden;
   border: 1px solid var(--border-color);
 }
+
+/* Premium Modals Styles */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 500px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modal-enter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-body {
+  padding: 1.5rem;
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+

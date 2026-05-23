@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Search, AlertTriangle, BarChart2, Settings, Moon, Sun, LogOut } from 'lucide-react';
 import { ACTIONS, hasPermission } from '../lib/permissions';
 
-export default function CommandPalette({ isOpen, onClose, user, onNavigate, toggleTheme, onLogout, exceptions }) {
+export default function CommandPalette({ isOpen, onClose, user, onNavigate, toggleTheme, onLogout, exceptions = [] }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef(null);
@@ -79,6 +79,7 @@ export default function CommandPalette({ isOpen, onClose, user, onNavigate, togg
   );
 
   const handleKeyDown = (e) => {
+    if (filteredItems.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex(prev => (prev + 1) % filteredItems.length);

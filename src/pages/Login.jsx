@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Package, Eye, EyeOff } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -9,7 +11,7 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -18,27 +20,26 @@ export default function Login({ onLogin }) {
       return;
     }
 
-    if (email === 'admin.graystone@gmail.com' && password === 'Sujith@2') {
-      onLogin({ email, role: 'admin', name: 'System Admin' });
-      navigate('/admin-dashboard');
-    } else if (email === 'user@graystone.com' && password === 'user') {
-      onLogin({ email, role: 'user', name: 'Demo User' });
-      navigate('/user-dashboard');
-    } else {
-      let users = [];
-      try {
-        users = JSON.parse(localStorage.getItem('graystone_users') || '[]');
-      } catch (e) {
-        console.error(e);
-      }
-      const user = users.find(u => u.email === email && u.password === password);
+    try {
+      const res = await fetch(`${API_URL}/api/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      });
 
-      if (user) {
-        onLogin({ email: user.email, role: user.role, name: user.name });
-        navigate(user.role === 'admin' ? '/admin-dashboard' : '/user-dashboard');
-      } else {
-        setError('Invalid credentials');
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Login failed");
       }
+
+      onLogin(data.user, data.token);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Invalid credentials");
     }
   };
 
@@ -74,7 +75,15 @@ export default function Login({ onLogin }) {
           <div className="form-group">
             <div className="flex justify-between items-center w-full">
               <label className="form-label">Password</label>
-              <span className="text-xs font-medium cursor-pointer" style={{ color: 'var(--accent-primary)' }}>Forgot password?</span>
+              {/* NOTE: Implement real password reset flow before production */}
+              <button
+                type="button"
+                className="text-xs font-medium"
+                style={{ color: 'var(--accent-primary)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                onClick={() => alert('Password reset is not yet implemented. Contact your system administrator.')}
+              >
+                Forgot password?
+              </button>
             </div>
             <div style={{ position: 'relative' }}>
               <input
@@ -103,7 +112,7 @@ export default function Login({ onLogin }) {
           <div className="flex gap-4 mt-6 pt-6 border-t" style={{ borderColor: 'var(--border-color)' }}>
             <button
               type="button"
-              onClick={() => { setEmail('admin.graystone@gmain.com'); setPassword('Sujith@2'); }}
+              onClick={() => { setEmail('admin.graystone@gmail.com'); setPassword('Sujith@2'); }}
               className="btn btn-secondary flex-1 text-xs"
             >
               Fill Admin Demo

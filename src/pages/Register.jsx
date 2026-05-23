@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Package, Eye, EyeOff } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 export default function Register({ onRegister }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -10,7 +12,7 @@ export default function Register({ onRegister }) {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     
@@ -24,27 +26,27 @@ export default function Register({ onRegister }) {
       return;
     }
 
-    const newUser = {
-      name,
-      email,
-      password,
-      role: 'user'
-    };
-
-    let existingUsers = [];
     try {
-      existingUsers = JSON.parse(localStorage.getItem('graystone_users') || '[]');
-    } catch (e) {
-      console.error(e);
-    }
-    if (existingUsers.some(u => u.email === email)) {
-      setError('Email already exists');
-      return;
-    }
+      const res = await fetch(`${API_URL}/api/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, password, role: 'user' })
+      });
 
-    localStorage.setItem('graystone_users', JSON.stringify([...existingUsers, newUser]));
-    onRegister(newUser);
-    navigate('/user-dashboard');
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Registration failed");
+      }
+
+      onRegister(data.user, data.token);
+      navigate('/dashboard');
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Registration failed");
+    }
   };
 
   return (
